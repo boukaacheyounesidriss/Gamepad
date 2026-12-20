@@ -1,0 +1,51 @@
+name: Build PadBridge Linux Host
+
+on:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'linux-host/**'
+      - '.github/workflows/build-linux.yml'
+  workflow_dispatch:
+
+jobs:
+  build-linux-host:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install system packages (Tk, evdev headers, dpkg)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            python3-tk \
+            tk-dev \
+            libevdev-dev \
+            dpkg \
+            gcc
+
+      - name: Install Python build dependencies
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install -r linux-host/requirements.txt pyinstaller
+
+      - name: Package standalone binary and .deb
+        run: |
+          chmod +x linux-host/build_linux.sh
+          ./linux-host/build_linux.sh
+
+      - name: Upload Linux Host artifacts
+        uses: actions/upload-artifact@v5
+        with:
+          name: PadBridge-Linux-Host
+          path: |
+            linux-host/dist/padbridge-host
+            linux-host/dist/padbridge-host_1.0.0_amd64.deb
+          retention-days: 30

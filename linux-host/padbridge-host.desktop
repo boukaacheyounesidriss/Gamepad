@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=PadBridge Linux Host
+Comment=Sunshine control panel, USB HID to XInput bridge, and apps.json launcher
+Exec=/usr/bin/padbridge-host
+Icon=input-gaming
+Terminal=false
+Type=Application
+Categories=Game;Utility;

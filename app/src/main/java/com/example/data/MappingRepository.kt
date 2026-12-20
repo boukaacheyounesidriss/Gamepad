@@ -72,6 +72,11 @@ class MappingRepository(context: Context) {
   fun getLastPin(): String = prefs.getString(KEY_LAST_PIN, "") ?: ""
   fun getHapticsEnabled(): Boolean = prefs.getBoolean(KEY_HAPTICS, true)
   fun getUseAnalogStick(): Boolean = prefs.getBoolean(KEY_ANALOG, false)
+  fun getFallbackModeEnabled(): Boolean = prefs.getBoolean(KEY_FALLBACK_MODE, true)
+  fun getStreamHostIp(): String = prefs.getString(KEY_STREAM_HOST_IP, "") ?: ""
+  fun getStreamRtspUrl(): String = prefs.getString(KEY_STREAM_RTSP_URL, "") ?: ""
+  fun getStreamDirectLaptopController(): Boolean =
+    prefs.getBoolean(KEY_STREAM_DIRECT_CONTROLLER, true)
 
   fun saveConnectionParams(ip: String, port: Int, pin: String) {
     prefs.edit()
@@ -87,6 +92,18 @@ class MappingRepository(context: Context) {
 
   fun saveUseAnalogStick(analog: Boolean) {
     prefs.edit().putBoolean(KEY_ANALOG, analog).apply()
+  }
+
+  fun saveFallbackModeEnabled(enabled: Boolean) {
+    prefs.edit().putBoolean(KEY_FALLBACK_MODE, enabled).apply()
+  }
+
+  fun saveStreamConfig(hostIp: String, rtspUrl: String, directLaptopController: Boolean) {
+    prefs.edit()
+      .putString(KEY_STREAM_HOST_IP, hostIp.trim())
+      .putString(KEY_STREAM_RTSP_URL, rtspUrl.trim())
+      .putBoolean(KEY_STREAM_DIRECT_CONTROLLER, directLaptopController)
+      .apply()
   }
 
   fun createEmptyRule(): KeyMappingRule =
@@ -108,6 +125,10 @@ class MappingRepository(context: Context) {
     private const val KEY_LAST_PIN = "last_pin"
     private const val KEY_HAPTICS = "haptics_enabled"
     private const val KEY_ANALOG = "use_analog_stick"
+    private const val KEY_FALLBACK_MODE = "fallback_no_accessibility"
+    private const val KEY_STREAM_HOST_IP = "stream_host_ip"
+    private const val KEY_STREAM_RTSP_URL = "stream_rtsp_url"
+    private const val KEY_STREAM_DIRECT_CONTROLLER = "stream_direct_controller"
 
     /**
      * Common presets for generic USB DirectInput / HID gamepads (such as UCOM twin/single pads)

@@ -15,6 +15,7 @@ import android.view.MotionEvent
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.bridge.BridgeEventBus
+import com.example.bridge.ServiceDiagnostics
 import com.example.data.MappingRepository
 import com.example.model.AppMode
 import com.example.model.ConnectedClientInfo
@@ -72,6 +73,13 @@ data class PadBridgeUiState(
   val hapticsEnabled: Boolean = true,
   val useAnalogStick: Boolean = false,
   val showGamepadScreen: Boolean = false,
+  // Android 14 TV hardening & Moonlight/Sunshine Stream Mode
+  val fallbackModeEnabled: Boolean = true,
+  val diagnosticLogs: List<String> = emptyList(),
+  val streamHostIp: String = "",
+  val streamRtspUrl: String = "",
+  val streamDirectLaptopController: Boolean = true,
+  val moonlightInstalled: Boolean = false,
 )
 
 class PadBridgeViewModel(application: Application) : AndroidViewModel(application) {
@@ -98,6 +106,12 @@ class PadBridgeViewModel(application: Application) : AndroidViewModel(applicatio
       targetPinInput = repository.getLastPin(),
       hapticsEnabled = repository.getHapticsEnabled(),
       useAnalogStick = repository.getUseAnalogStick(),
+      fallbackModeEnabled = repository.getFallbackModeEnabled(),
+      diagnosticLogs = ServiceDiagnostics.readRecent(application),
+      streamHostIp = repository.getStreamHostIp(),
+      streamRtspUrl = repository.getStreamRtspUrl(),
+      streamDirectLaptopController = repository.getStreamDirectLaptopController(),
+      moonlightInstalled = checkMoonlightInstalled(application),
       mappingRules = repository.rules.value,
       usbDevices = scanUsbGamepads(),
     )
@@ -560,6 +574,53 @@ class PadBridgeViewModel(application: Application) : AndroidViewModel(applicatio
       }
     }
   }
+  // endregion
+
+  // region Android 14 TV Fallback, Diagnostics & Stream Mode
+  fun toggleFallbackMode() {
+    val next = !_uiState.value.fallbackModeEnabled
+    repository.saveFallbackModeEnabled(next)
+    _uiState.update { it.copy(fallbackModeEnabled = next) }
+  }
+
+  fun refreshDiagnostics() {
+    _uiState.update { it.copy(diagnosticLogs = ServiceDiagnostics.readRecent(getApplication())) }
+  }
+
+  fun clearDiagnostics() {
+    ServiceDiagnostics.clear(getApplication())
+    _uiState.update { it.copy(diagnosticLogs = emptyList()) }
+  }
+
+  fun updateStreamHostIp(ip: String) {
+    _uiState.update { it.copy(streamHostIp = ip) }
+  }
+
+  fun updateStreamRtspUrl(url: String) {
+    _uiState.update { it.copy(streamRtspUrl = url) }
+  }
+
+  fun toggleStreamDirectController() {
+    val next = !_uiState.value.streamDirectLaptopController
+    _uiState.update { it.copy(streamDirectLaptopController = next) }
+    saveStreamConfig()
+  }
+
+  fun saveStreamConfig() {
+    val s = _uiState.value
+    repository.saveStreamConfig(s.streamHostIp, s.streamRtspUrl, s.streamDirectLaptopController)
+  }
+
+  fun refreshMoonlightStatus() {
+    _uiState.update { it.copy(moonlightInstalled = checkMoonlightInstalled(getApplication())) }
+  }
+
+  private fun checkMoonlightInstalled(context: Context): Boolean =
+    runCatching {
+      val pm = context.packageManager
+      pm.getLaunchIntentForPackage("com.limelight") != null ||
+        pm.getLaunchIntentForPackage("com.limelight.noir") != null
+    }.getOrDefault(false)
   // endregion
 
   override fun onCleared() {

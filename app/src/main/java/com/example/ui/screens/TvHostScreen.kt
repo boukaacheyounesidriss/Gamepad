@@ -24,6 +24,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Cast
 import androidx.compose.material.icons.outlined.DevicesOther
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.SettingsAccessibility
@@ -87,6 +88,16 @@ fun TvHostScreen(
   onRegeneratePin: () -> Unit,
   onRefreshUsb: () -> Unit,
   onOpenAccessibilitySettings: () -> Unit,
+  onOpenAppDetailsSettings: () -> Unit,
+  onToggleFallbackMode: () -> Unit,
+  onRefreshDiagnostics: () -> Unit,
+  onClearDiagnostics: () -> Unit,
+  onStreamHostIpChange: (String) -> Unit,
+  onStreamRtspUrlChange: (String) -> Unit,
+  onToggleStreamDirectController: () -> Unit,
+  onSaveStreamConfig: () -> Unit,
+  onRefreshMoonlightStatus: () -> Unit,
+  onLaunchMoonlight: () -> Unit,
   onAddRule: () -> Unit,
   onEditRule: (KeyMappingRule) -> Unit,
   onDeleteRule: (String) -> Unit,
@@ -199,6 +210,15 @@ fun TvHostScreen(
           .testTag("tv_tab_tester"),
       )
       TvTabChip(
+        label = stringResource(R.string.tab_stream),
+        icon = Icons.Outlined.Cast,
+        selected = state.tvTab == TvTab.STREAM,
+        onClick = { onSelectTab(TvTab.STREAM) },
+        modifier = Modifier
+          .weight(1f)
+          .testTag("tv_tab_stream"),
+      )
+      TvTabChip(
         label = stringResource(R.string.tab_accessibility),
         icon = Icons.Outlined.SettingsAccessibility,
         selected = state.tvTab == TvTab.SETUP,
@@ -244,9 +264,28 @@ fun TvHostScreen(
           usbCount = state.usbDevices.size,
           onClearLogs = onClearLogs,
         )
+        TvTab.STREAM -> TvStreamScreen(
+          hostIp = state.streamHostIp,
+          rtspUrl = state.streamRtspUrl,
+          directLaptopController = state.streamDirectLaptopController,
+          moonlightInstalled = state.moonlightInstalled,
+          onHostIpChange = onStreamHostIpChange,
+          onRtspUrlChange = onStreamRtspUrlChange,
+          onToggleDirectController = onToggleStreamDirectController,
+          onSaveStreamConfig = onSaveStreamConfig,
+          onRefreshMoonlightStatus = onRefreshMoonlightStatus,
+          onLaunchMoonlight = onLaunchMoonlight,
+        )
         TvTab.SETUP -> TvSetupScreen(
           serviceConnected = state.serviceConnected,
+          fallbackModeEnabled = state.fallbackModeEnabled,
+          diagnosticLogs = state.diagnosticLogs,
+          onToggleFallbackMode = onToggleFallbackMode,
           onOpenAccessibilitySettings = onOpenAccessibilitySettings,
+          onOpenAppDetailsSettings = onOpenAppDetailsSettings,
+          onRefreshDiagnostics = onRefreshDiagnostics,
+          onClearDiagnostics = onClearDiagnostics,
+          onOpenStreamTab = { onSelectTab(TvTab.STREAM) },
         )
       }
     }

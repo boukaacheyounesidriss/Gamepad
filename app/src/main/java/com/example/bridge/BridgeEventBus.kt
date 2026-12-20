@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.asStateFlow
  * PadBridgeAccessibilityService, and the Jetpack Compose UI.
  */
 object BridgeEventBus {
-  private const val MAX_LOG_ITEMS = 40
+  private const val MAX_LOG_ITEMS = 25
   private val idCounter = AtomicLong(1L)
 
   private val _serviceConnected = MutableStateFlow(false)

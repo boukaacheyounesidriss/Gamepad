@@ -2,6 +2,7 @@ package com.example
 
 import android.annotation.SuppressLint
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
 import android.view.KeyEvent
@@ -47,6 +48,16 @@ class MainActivity : ComponentActivity() {
             onRegeneratePin = viewModel::regeneratePin,
             onRefreshUsb = viewModel::refreshUsbDevices,
             onOpenAccessibilitySettings = ::openAccessibilitySettings,
+            onOpenAppDetailsSettings = ::openAppDetailsSettings,
+            onToggleFallbackMode = viewModel::toggleFallbackMode,
+            onRefreshDiagnostics = viewModel::refreshDiagnostics,
+            onClearDiagnostics = viewModel::clearDiagnostics,
+            onStreamHostIpChange = viewModel::updateStreamHostIp,
+            onStreamRtspUrlChange = viewModel::updateStreamRtspUrl,
+            onToggleStreamDirectController = viewModel::toggleStreamDirectController,
+            onSaveStreamConfig = viewModel::saveStreamConfig,
+            onRefreshMoonlightStatus = viewModel::refreshMoonlightStatus,
+            onLaunchMoonlight = ::launchMoonlight,
             onAddRule = viewModel::startEditingNewRule,
             onEditRule = viewModel::startEditingRule,
             onDeleteRule = viewModel::deleteRule,
@@ -95,6 +106,8 @@ class MainActivity : ComponentActivity() {
     super.onResume()
     viewModel.refreshUsbDevices()
     viewModel.refreshLocalIp()
+    viewModel.refreshDiagnostics()
+    viewModel.refreshMoonlightStatus()
   }
 
   @SuppressLint("RestrictedApi")
@@ -113,12 +126,56 @@ class MainActivity : ComponentActivity() {
   }
 
   private fun openAccessibilitySettings() {
-    runCatching {
-      startActivity(
-        Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
-          addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        }
-      )
+    val candidates = listOf(
+      Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS),
+      Intent(Settings.ACTION_SETTINGS),
+    )
+    for (intent in candidates) {
+      val ok = runCatching {
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        startActivity(intent)
+      }.isSuccess
+      if (ok) return
+    }
+  }
+
+  private fun openAppDetailsSettings() {
+    val candidates = listOf(
+      Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+        data = Uri.fromParts("package", packageName, null)
+      },
+      Intent(Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS),
+      Intent(Settings.ACTION_SETTINGS),
+    )
+    for (intent in candidates) {
+      val ok = runCatching {
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        startActivity(intent)
+      }.isSuccess
+      if (ok) return
+    }
+  }
+
+  private fun launchMoonlight() {
+    val pm = packageManager
+    val launchIntent = pm.getLaunchIntentForPackage("com.limelight")
+      ?: pm.getLaunchIntentForPackage("com.limelight.noir")
+    if (launchIntent != null) {
+      launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+      runCatching { startActivity(launchIntent) }
+      return
+    }
+    // Fallback to Play Store or GitHub releases if Moonlight isn't installed yet
+    val storeCandidates = listOf(
+      Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=com.limelight")),
+      Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/moonlight-stream/moonlight-android/releases")),
+    )
+    for (intent in storeCandidates) {
+      val ok = runCatching {
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        startActivity(intent)
+      }.isSuccess
+      if (ok) return
     }
   }
 }

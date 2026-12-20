@@ -13,6 +13,7 @@ enum class TvTab {
   RECEIVER,
   MAPPER,
   TESTER,
+  STREAM,
   SETUP,
 }
 

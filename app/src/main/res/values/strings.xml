@@ -18,6 +18,7 @@
     <string name="tab_overview">Receiver</string>
     <string name="tab_mapper">KeyMapper</string>
     <string name="tab_tester">Tester</string>
+    <string name="tab_stream">Stream</string>
     <string name="tab_accessibility">Setup</string>
 
     <!-- TV Host Receiver -->
