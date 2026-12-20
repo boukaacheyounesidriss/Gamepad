@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PadBridge</string>
+    <string name="accessibility_service_label">PadBridge Input Bridge</string>
+    <string name="accessibility_service_description">Injects mapped USB gamepad events and local Wi-Fi virtual controller taps/gestures into running Android TV apps and games. Operates 100% offline with no internet data sent externally.</string>
+
+    <!-- Mode Selector -->
+    <string name="app_tagline">Offline USB Bridge &amp; Wi-Fi Gamepad</string>
+    <string name="mode_tv_host">TV Host</string>
+    <string name="mode_tv_host_desc">USB Gamepad KeyMapper, Controller Tester &amp; Local Receiver</string>
+    <string name="mode_phone_controller">Phone Controller</string>
+    <string name="mode_phone_controller_desc">Auto-discover TV on Wi-Fi &amp; play with multi-touch gamepad</string>
+    <string name="detected_tv_badge">Android TV Detected</string>
+    <string name="detected_phone_badge">Phone / Tablet</string>
+    <string name="switch_mode">Switch Mode</string>
+
+    <!-- TV Host Tabs -->
+    <string name="tab_overview">Receiver</string>
+    <string name="tab_mapper">KeyMapper</string>
+    <string name="tab_tester">Tester</string>
+    <string name="tab_accessibility">Setup</string>
+
+    <!-- TV Host Receiver -->
+    <string name="server_running">UDP Server Active</string>
+    <string name="server_stopped">UDP Server Stopped</string>
+    <string name="pairing_pin_label">Pairing PIN</string>
+    <string name="local_ip_label">TV Local IP</string>
+    <string name="udp_port_label">Port</string>
+    <string name="nsd_broadcasting">mDNS Visible</string>
+    <string name="connected_clients">Connected Controllers</string>
+    <string name="usb_devices">USB Gamepads</string>
+    <string name="no_usb_detected">No USB gamepad detected</string>
+    <string name="no_usb_hint">Plug in a USB HID / DirectInput gamepad or press any button to detect.</string>
+    <string name="accessibility_active">Bridge Service ON</string>
+    <string name="accessibility_inactive">Bridge Service OFF</string>
+    <string name="open_accessibility_settings">Enable Service</string>
+    <string name="regenerate_pin">New PIN</string>
+    <string name="start_server">Start Server</string>
+    <string name="stop_server">Stop Server</string>
+
+    <!-- TV Mapper -->
+    <string name="mapper_title">USB Button &amp; Axis Mapper</string>
+    <string name="mapper_hint">Select a rule, then press any USB controller button or move a stick to capture its raw code.</string>
+    <string name="mapper_add_rule">Add Rule</string>
+    <string name="mapper_reset_defaults">Reset Defaults</string>
+    <string name="mapper_listening">Press a USB button or axis…</string>
+    <string name="mapper_cancel">Cancel</string>
+    <string name="mapper_delete">Delete rule</string>
+
+    <!-- TV Tester -->
+    <string name="tester_title">Raw vs Mapped Input Tester</string>
+    <string name="tester_clear">Clear Log</string>
+    <string name="tester_waiting">Press any USB button, D-pad remote key, or Phone Controller button…</string>
+
+    <!-- Phone Controller -->
+    <string name="connect_title">Connect to Android TV</string>
+    <string name="connect_subtitle">Same Wi-Fi network · 100% offline UDP</string>
+    <string name="discovered_tvs">Discovered TVs (mDNS)</string>
+    <string name="scanning_wifi">Scanning local Wi-Fi…</string>
+    <string name="no_tvs_found">No TV hosts found yet. Make sure TV Host Mode is open on the same Wi-Fi, or enter the IP below.</string>
+    <string name="manual_connect">Manual / QR Link</string>
+    <string name="host_ip_label">TV IP Address</string>
+    <string name="host_port_label">UDP Port</string>
+    <string name="pin_input_label">4-Digit PIN</string>
+    <string name="qr_payload_label">Or paste QR URI (padbridge://…)</string>
+    <string name="connect_button">Connect &amp; Open Gamepad</string>
+    <string name="disconnect_button">Disconnect</string>
+    <string name="connected_status">Connected</string>
+    <string name="disconnected_status">Disconnected</string>
+    <string name="open_gamepad">Open Gamepad</string>
+    <string name="haptics_label">Haptics</string>
+    <string name="stick_mode_dpad">D-Pad</string>
+    <string name="stick_mode_analog">Analog</string>
+    <string name="ping_format">%1$d ms</string>
+    <string name="rescan_button">Rescan</string>
+</resources>

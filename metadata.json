@@ -1,0 +1,6 @@
+{
+  "name": "PadBridge",
+  "description": "Offline companion app pairing an Android TV USB gamepad bridge & local UDP receiver with a low-latency Android phone virtual gamepad.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
