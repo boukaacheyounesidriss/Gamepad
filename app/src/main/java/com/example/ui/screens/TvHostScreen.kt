@@ -134,7 +134,7 @@ fun TvHostScreen(
     ) {
       Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(
-          text = "PadBridge TV Host",
+          text = "PadBridge TV Host v1.1",
           style = MaterialTheme.typography.titleLarge,
           color = MaterialTheme.colorScheme.onSurface,
         )

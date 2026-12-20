@@ -3,9 +3,6 @@ name: Build PadBridge Linux Host
 on:
   push:
     branches: [ main, master ]
-    paths:
-      - 'linux-host/**'
-      - '.github/workflows/build-linux.yml'
   workflow_dispatch:
 
 jobs:
