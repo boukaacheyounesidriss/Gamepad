@@ -7,36 +7,61 @@ on:
 
 jobs:
   build-linux-host:
-    runs-on: ubuntu-latest
+    # Pin Ubuntu 24.04 and use its archive /usr/bin/python3 (baseline x86-64, no AVX2/FMA/BMI)
+    # Do NOT use actions/setup-python, whose hostedtoolcache builds require AVX2 (x86-64-v3)
+    # and crash with SIGILL (vinserti128) on Sandy Bridge / Ivy Bridge CPUs.
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
 
-      - name: Set up Python 3.12
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-
-      - name: Install system packages (Tk, evdev headers, dpkg)
+      - name: Install system Python, Tk, evdev headers, and binutils
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
+            python3 \
+            python3-venv \
+            python3-dev \
             python3-tk \
             tk-dev \
             libevdev-dev \
+            binutils \
             dpkg \
             gcc
 
-      - name: Install Python build dependencies
+      - name: Create isolated baseline x86-64 venv & install dependencies
         run: |
-          python3 -m pip install --upgrade pip
-          python3 -m pip install -r linux-host/requirements.txt pyinstaller
+          /usr/bin/python3 -m venv --system-site-packages /tmp/pb-venv
+          /tmp/pb-venv/bin/python -m pip install --upgrade pip wheel
+          CFLAGS="-O2 -march=x86-64 -mtune=generic" \
+          CXXFLAGS="-O2 -march=x86-64 -mtune=generic" \
+            /tmp/pb-venv/bin/python -m pip install \
+            --no-binary=evdev \
+            -r linux-host/requirements.txt \
+            pyinstaller
 
-      - name: Package standalone binary and .deb
+      - name: Package standalone binary and .deb (v1.0.1 baseline x86-64)
         run: |
           chmod +x linux-host/build_linux.sh
-          ./linux-host/build_linux.sh
+          PYTHON_BIN=/tmp/pb-venv/bin/python ./linux-host/build_linux.sh
+
+      - name: Verify bundled libraries & binary avoid AVX2 instructions
+        run: |
+          set -euo pipefail
+          # Inspect the final binary and built C extension (.so) files for AVX2 ops
+          for f in linux-host/dist/padbridge-host $(find /tmp/pb-venv/lib -name '_input*.so' 2>/dev/null); do
+            if [ -f "$f" ]; then
+              if objdump -d "$f" | grep -E -m1 -q '\b(vinserti128|vextracti128|vperm2i128|vpbroadcast[bdqw]|vpgather)'; then
+                echo "ERROR: AVX2 instruction detected in $f" >&2
+                exit 1
+              fi
+              echo "OK (no AVX2): $f"
+            fi
+          done
+          # Verify clean archive extraction with system /usr/lib/x86_64-linux-gnu/libpython*
+          dpkg-deb -I linux-host/dist/padbridge-host_1.0.1_amd64.deb
+          ls -lh linux-host/dist/padbridge-host linux-host/dist/padbridge-host_1.0.1_amd64.deb
 
       - name: Upload Linux Host artifacts
         uses: actions/upload-artifact@v5
@@ -44,5 +69,5 @@ jobs:
           name: PadBridge-Linux-Host
           path: |
             linux-host/dist/padbridge-host
-            linux-host/dist/padbridge-host_1.0.0_amd64.deb
+            linux-host/dist/padbridge-host_1.0.1_amd64.deb
           retention-days: 30

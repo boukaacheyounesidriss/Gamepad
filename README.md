@@ -37,9 +37,9 @@ If your TV launcher hides the standard Apps / Restricted Settings / Accessibilit
 
 ### Option A — Download prebuilt binary / `.deb` from GitHub Actions
 1. Open **Actions** → **Build PadBridge Linux Host** → download **`PadBridge-Linux-Host`**.
-2. Install the `.deb` on Linux Mint / Kali Linux:
+2. Install the `.deb` on Linux Mint / Kali Linux / Ubuntu 24.04 (baseline `x86-64`, no AVX2 required):
    ```bash
-   sudo dpkg -i padbridge-host_1.0.0_amd64.deb
+   sudo dpkg -i padbridge-host_1.0.1_amd64.deb
    ```
    *(Or run the standalone binary directly: `chmod +x padbridge-host && ./padbridge-host`)*
 
